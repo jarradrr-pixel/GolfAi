@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { UnitProvider } from "@/context/UnitContext";
 
 export const metadata: Metadata = {
   title: "Golf AI",
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <UnitProvider>{children}</UnitProvider>
+      </body>
     </html>
   );
 }
