@@ -8,9 +8,9 @@ datasource db {
 }
 
 // A golf course, e.g. Simbithi Country Club
-model Course {
+  model Course {
   id        String   @id @default(cuid())
-  name      String
+  name      String   @unique
   holes     Hole[]
   rounds    Round[]
   createdAt DateTime @default(now())
