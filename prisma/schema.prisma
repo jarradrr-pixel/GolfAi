@@ -1,13 +1,86 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A golf course, e.g. Simbithi Country Club
+model Course {
+  id        String   @id @default(cuid())
+  name      String
+  holes     Hole[]
+  rounds    Round[]
+  createdAt DateTime @default(now())
+}
+
+// A single hole on a course (18 per course)
+model Hole {
+  id          String   @id @default(cuid())
+  number      Int      // 1-18
+  par         Int      // 3, 4, or 5
+  distance    Int      // yards
+  course      Course   @relation(fields: [courseId], references: [id])
+  courseId    String
+  holeScores  HoleScore[]
+
+  @@unique([courseId, number]) // no duplicate hole numbers per course
+}
+
+// A single round played by the user
+model Round {
+  id          String      @id @default(cuid())
+  course      Course      @relation(fields: [courseId], references: [id])
+  courseId    String
+  datePlayed  DateTime    @default(now())
+  holeScores  HoleScore[]
+  createdAt   DateTime    @default(now())
+}
+
+// The score + shot data for one hole, within one round
+model HoleScore {
+  id          String   @id @default(cuid())
+  round       Round    @relation(fields: [roundId], references: [id])
+  roundId     String
+  hole        Hole     @relation(fields: [holeId], references: [id])
+  holeId      String
+  strokes     Int
+
+  // Only used for par 4/5 holes
+  fairwayPosition   FairwayPosition?
+
+  // Only used for par 3 holes
+  hitGreen          Boolean?
+  greenPosition     GreenPosition?
+  missDirection     MissDirection?
+
+  createdAt   DateTime @default(now())
+}
+
+enum FairwayPosition {
+  LEFT_ROUGH
+  LEFT_FAIRWAY
+  CENTER_FAIRWAY
+  RIGHT_FAIRWAY
+  RIGHT_ROUGH
+  OUT_OF_BOUNDS
+}
+
+enum GreenPosition {
+  FRONT
+  BACK
+  LEFT
+  RIGHT
+  CENTER
+}
+
+enum MissDirection {
+  SHORT
+  LONG
+  LEFT
+  RIGHT
+  BUNKER
+  WATER
 }
